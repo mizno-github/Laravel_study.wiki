@@ -39,6 +39,10 @@ $ composer install
 ```bash
 $ composer update
 ```
+- compsoer.jsonにパッケージを追加
+```bash
+$ composer require 'パッケージ名' : 'バージョン'
+```
 
 - projectをダウンロード
 ```bash
