@@ -1,33 +1,33 @@
 # middlewareについて
 
 ## kernel.phpのプロパティ
-- $middleware  
-全ての処理で通る
+- ### $middleware  
+    全ての処理で通る
 
-- $middlewareGroups  
-$routeMiddlewareをまとめて指定できる
+- ### $middlewareGroups  
+    $routeMiddlewareをまとめて指定できる
 
-- $routeMiddleware  
-個別に指定する
+- ### $routeMiddleware  
+    個別に指定する
 
 ## 指定の仕方
 
 - controllerでの指定
     ```php
-    $this->middleware('guest')->except('logout');
-    // ->except('logout')はlogoutメソッドは除く
+        $this->middleware('guest')->except('logout');
+        // ->except('logout')はlogoutメソッドは除く
     ```
 
 - web.php, api.phpでの指定
     ```php
-    Route::middleware(['auth:api'])->group(function () {
-        Route::put('auth/user/logout', [LoginController::class, 'logout']);
-    });
-    // 複数の場合は['auth:api', 'gurad']
-    // 引数は'auth:hiki1, hiki2, hiki3'
-    // apiはconfig/auth.phpのgurdsの値
+        Route::middleware(['auth:api'])->group(function () {
+            Route::put('auth/user/logout', [LoginController::class, 'logout']);
+        });
+        // 複数の場合は['auth:api', 'gurad']
+        // 引数は'auth:hiki1, hiki2, hiki3'
+        // apiはconfig/auth.phpのgurdsの値
 
-    Route::put('auth/user/logout', [LoginController::class, 'logout'])->middleware('auth:api')
+        Route::put('auth/user/logout', [LoginController::class, 'logout'])->middleware('auth:api')
     ```
 
 ## route:listでのmiddlewareの確認方法
@@ -35,6 +35,46 @@ $routeMiddlewareをまとめて指定できる
     ```bash
     $ php artisan route:list --sort=middleware -v
     # middleware順に並べ替えて -vで詳細を出している
+
+    # middleware -> route:listには表示されない
+    # middlewareGroups -> group名が表示される
+    # routeMiddleware -> classまでのpathが表示される
+
+    ```
+
+## middlewareの追加
+例) addmin_userの場合に上部に$requestをvar_dumpするmiddlewareを作成
+- middlewareファイルの作成
+    ```bash
+    $ php artisan make:middleware DumpRequest
+    ```
+
+- kernel.phpに追加
+    ```php
+        protected $routeMiddleware = [
+            // ~省略~
+            'dumpRequest' => \App\Http\Middleware\DumpRequest::class,
+        ];
+    ```
+
+- DumpRequestの編集
+    ```php
+        public function handle(Request $request, Closure $next, $user)
+        {
+            // dumpRequest:admin_userが第3引数に入っている
+            // (二つはphp artisan make:middlewareで作成される)
+            if ($user === 'admin_user') {
+                var_dump(htmlspecialchars($request), $user);
+            }
+            return $next($request);
+        }
+    ```
+
+- web.phpの編集
+    ```php
+        Route::get('/', function () {
+            return view('welcome');
+        })->middleware('dumpRequest:admin_user');
     ```
 
 ## authMiddlewareについて
@@ -52,9 +92,6 @@ $routeMiddlewareをまとめて指定できる
             ],
         ],
     ```
-
-## middlewareの追加
-
 
 ## 最初から入っているmiddlewareについて
 - ## $middleware
